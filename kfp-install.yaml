@@ -1,0 +1,47 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: pipeline-install-config
+  namespace: kubeflow
+data:
+  objectStoreConfig.accessKey: "minio"
+  objectStoreConfig.secretAccessKey: "minio123"
+  objectStoreConfig.bucketName: "mlpipeline"
+  objectStoreConfig.host: "minio-service.minio-system.svc.cluster.local"
+  objectStoreConfig.port: "9000"
+  objectStoreConfig.secure: "false"
+  objectStoreConfig.region: ""
+  dbConfig.user: "root"
+  dbConfig.password: ""
+  dbConfig.dbName: "mlpipeline"
+  dbConfig.host: "mysql.kubeflow.svc.cluster.local"
+  dbConfig.port: "3306"
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: workflow-controller-configmap
+  namespace: kubeflow
+data:
+  config: |
+    artifactRepository:
+      s3:
+        endpoint: minio-service.minio-system.svc.cluster.local:9000
+        bucket: mlpipeline
+        region: us-east-1
+        insecure: true
+        accessKeySecret:
+          name: mlpipeline-minio-artifact
+          key: accesskey
+        secretKeySecret:
+          name: mlpipeline-minio-artifact
+          key: secretkey
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: mlpipeline-minio-artifact
+  namespace: kubeflow
+data:
+  accesskey: bWluaW8= # minio
+  secretkey: bWluaW8xMjM= # minio123
